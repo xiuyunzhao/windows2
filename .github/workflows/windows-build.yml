@@ -1,0 +1,33 @@
+name: Build Windows App
+
+on:
+  workflow_dispatch: # 这样你可以在网页上手动点“运行”按钮
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+
+      - name: Enable Windows support
+        run: flutter config --enable-windows-desktop
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build Windows
+        # 注意：如果你的项目文件夹不在根目录，请在下面添加 cd 命令
+        # 例如 run: cd flutter_application_desktop && flutter build windows --release
+        run: flutter build windows --release
+
+      - name: Archive build
+        uses: actions/upload-artifact@v3
+        with:
+          name: windows-app-exe
+          path: build/windows/x64/runner/Release/
